@@ -1,0 +1,17 @@
+{
+  "name": "New Year Photo Booth 2027",
+  "short_name": "NYE Booth",
+  "description": "A New Year's Eve photo booth that makes two-photo, story-sized pictures framed in Aqua Splash.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#0b2e33",
+  "theme_color": "#0b2e33",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

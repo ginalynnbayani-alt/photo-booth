@@ -19,3 +19,13 @@ Open the GitHub Pages link on a phone or tablet, then use **Share → Add to Hom
 5. In the booth, **Hold for settings** → paste it into **Google Drive upload link** → **Test connection** → **Save settings**.
 
 Each finished photo then uploads to the Drive folder named in the script. Photos taken without internet wait on the device and upload when it reconnects; the chip at the top shows how many are waiting.
+
+## New Year booth (2027)
+
+A second booth lives in [`newyear/`](newyear/): **https://ginalynnbayani-alt.github.io/photo-booth/newyear/**
+
+- Framed in Aqua Splash (PANTONE 14-4812), Pantone's Color of the Year 2027.
+- Takes 2 landscape photos and stacks them on a 1080 × 1920 portrait frame, the size of a Facebook or Instagram story.
+- Press Space or tap anywhere to start. On phones, "Share to Facebook Story" opens the share sheet.
+- Installs to the home screen and works offline, like the birthday booth.
+- Google Drive upload is off unless you paste an Apps Script link in its settings.

@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>New Year Photo Booth 2027</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NYE Booth">
+<meta name="theme-color" content="#0b2e33">
+<style>
+@font-face { font-family: 'Outfit'; font-weight: 500; font-display: swap; src: url(fonts/outfit-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Outfit'; font-weight: 800; font-display: swap; src: url(fonts/outfit-latin-800-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Outfit'; font-weight: 900; font-display: swap; src: url(fonts/outfit-latin-900-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Playfair Display'; font-style: italic; font-weight: 700; font-display: swap; src: url(fonts/playfair-display-latin-700-italic.woff2) format('woff2'); }
+
+:root {
+  --aqua: #85ced1;          /* PANTONE 14-4812 Aqua Splash, Color of the Year 2027 */
+  --aqua-lt: #b5e3e4;
+  --aqua-dk: #4fa9ae;
+  --ink: #0b3a40;
+  --night: #0b2e33;
+  --night-2: #12434a;
+  --gold: #e3b453;
+  --white: #fbfdfd;
+  --display: 'Playfair Display', Georgia, serif;
+  --sans: 'Outfit', system-ui, sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+html { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background: var(--night); }
+body {
+  font-family: var(--sans); font-weight: 500; color: var(--white);
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(133,206,209,.35), transparent 60%),
+    radial-gradient(ellipse at 100% 110%, rgba(227,180,83,.14), transparent 55%),
+    var(--night);
+  overflow: hidden; user-select: none; -webkit-user-select: none;
+}
+#sparkles { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.screen { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; gap: 18px; }
+button { font: inherit; cursor: pointer; }
+.btn {
+  border: 0; border-radius: 999px; padding: 16px 30px; font-weight: 800; font-size: 19px;
+  background: var(--aqua); color: var(--ink); box-shadow: 0 6px 0 var(--aqua-dk), 0 10px 24px rgba(0,0,0,.3);
+  transition: transform .08s, box-shadow .08s; min-width: 0;
+}
+.btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--aqua-dk); }
+.btn.ghost { background: transparent; color: var(--aqua-lt); box-shadow: inset 0 0 0 2px rgba(133,206,209,.5); }
+.btn.gold { background: var(--gold); box-shadow: 0 6px 0 #b58a33, 0 10px 24px rgba(0,0,0,.3); }
+.btn.fb { background: #1877f2; color: #fff; box-shadow: 0 6px 0 #0f56b3, 0 10px 24px rgba(0,0,0,.3); }
+.btn:disabled { opacity: .5; }
+
+/* Start */
+#start { text-align: center; cursor: pointer; }
+.kicker { font-weight: 800; letter-spacing: .32em; text-transform: uppercase; color: var(--aqua); font-size: clamp(13px, 2.4vw, 17px); margin: 0; }
+.hero-title { font-family: var(--display); font-style: italic; font-weight: 700; font-size: clamp(46px, 10vw, 96px); line-height: 1; margin: 6px 0 0; }
+.hero-year {
+  font-weight: 900; font-size: clamp(110px, 28vw, 260px); line-height: .9; margin: 0; letter-spacing: -.02em;
+  color: var(--aqua); text-shadow: 0 0 40px rgba(133,206,209,.35);
+}
+.hero-msg { color: var(--aqua-lt); font-size: clamp(16px, 3vw, 22px); margin: 4px 0 10px; }
+.start-cta { font-size: 22px; padding: 20px 44px; }
+.cue { color: var(--aqua-lt); opacity: .85; font-size: 16px; animation: pulse 1.8s ease-in-out infinite; margin: 0; }
+@keyframes pulse { 50% { opacity: .35; } }
+.kbd { display: inline-block; padding: 1px 10px; border-radius: 6px; border: 1.5px solid currentColor; font-weight: 800; }
+.touch-only { display: none; }
+@media (pointer: coarse) { .touch-only { display: inline; } .kbd-only { display: none; } }
+.swatch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--aqua-lt); opacity: .8; margin-top: 6px; }
+.swatch i { width: 14px; height: 14px; border-radius: 4px; background: var(--aqua); display: inline-block; }
+.corner { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); z-index: 5; display: flex; gap: 8px; align-items: center; }
+.icon-btn { width: 46px; height: 46px; border-radius: 50%; border: 0; background: rgba(255,255,255,.08); color: var(--aqua-lt); display: grid; place-items: center; }
+.icon-btn svg { width: 24px; height: 24px; }
+.chip { font-size: 13px; font-weight: 800; padding: 6px 12px; border-radius: 999px; background: rgba(133,206,209,.18); color: var(--aqua-lt); }
+.chip.pending { background: rgba(227,180,83,.22); color: var(--gold); }
+
+/* Booth */
+#booth { gap: 14px; }
+.stage { width: min(100%, 900px, calc((100vh - 220px) * 4 / 3)); min-width: min(100%, 260px); }
+.viewfinder { position: relative; width: 100%; aspect-ratio: 4/3; border-radius: 20px; overflow: hidden; background: #000; box-shadow: 0 0 0 6px var(--aqua), 0 20px 50px rgba(0,0,0,.5); }
+.viewfinder video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
+.viewfinder video.nomirror { transform: none; }
+.count { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 900; font-size: min(38vw, 260px); color: var(--white); text-shadow: 0 6px 30px rgba(0,0,0,.5); pointer-events: none; }
+.count.pop { animation: pop .9s ease-out; }
+@keyframes pop { from { transform: scale(1.5); opacity: 0; } 20% { opacity: 1; } to { transform: scale(.9); opacity: .9; } }
+.flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.flash.go { animation: fl .45s ease-out; }
+@keyframes fl { from { opacity: 1; } to { opacity: 0; } }
+.nofeed { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; color: var(--aqua-lt); }
+.dots { display: flex; gap: 10px; justify-content: center; }
+.dots i { width: 14px; height: 14px; border-radius: 50%; background: rgba(133,206,209,.25); }
+.dots i.on { background: var(--aqua); }
+.pose { font-family: var(--display); font-style: italic; font-weight: 700; font-size: clamp(22px, 4vw, 32px); text-align: center; min-height: 1.3em; margin: 0; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.side { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+
+/* Review */
+#review { gap: 14px; }
+.result { max-height: calc(100vh - 210px); max-width: 100%; aspect-ratio: 9/16; border-radius: 14px; box-shadow: 0 0 0 4px rgba(133,206,209,.4), 0 20px 50px rgba(0,0,0,.5); }
+.hint { color: var(--aqua-lt); font-size: 14px; margin: 0; text-align: center; max-width: 420px; }
+
+@media (orientation: landscape) and (min-width: 760px) {
+  #booth, #review { flex-direction: row; gap: 36px; }
+  .stage { width: min(65vw, calc((100vh - 60px) * 4 / 3)); }
+  .result { max-height: calc(100vh - 60px); }
+  .side { max-width: 320px; }
+  .side .row { flex-direction: column; align-items: stretch; }
+}
+@media (max-width: 600px) {
+  .btn { padding: 13px 20px; font-size: 16px; }
+  .result { max-height: calc(100vh - 260px); }
+  #review .row .btn { flex: 1 1 40%; }
+}
+
+/* Sheets */
+.sheet { position: fixed; inset: 0; z-index: 20; background: rgba(3,18,21,.7); display: grid; place-items: center; padding: 16px; }
+.panel { position: relative; background: var(--night-2); border-radius: 22px; padding: 24px; width: min(520px, 100%); max-height: calc(100vh - 32px); overflow: auto; box-shadow: 0 30px 80px rgba(0,0,0,.6); user-select: text; -webkit-user-select: text; }
+.panel h2 { margin: 0 0 14px; font-family: var(--display); font-style: italic; font-size: 30px; }
+.close { position: absolute; top: 14px; right: 14px; }
+label { display: block; font-size: 14px; color: var(--aqua-lt); margin: 12px 0 4px; }
+input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; border-radius: 10px; border: 1.5px solid rgba(133,206,209,.35); background: rgba(0,0,0,.2); color: var(--white); font: inherit; }
+.inline { display: flex; gap: 10px; align-items: center; }
+.inline input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--aqua); }
+.small { font-size: 13px; color: var(--aqua-lt); opacity: .85; margin: 6px 0 0; }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--white); color: var(--ink); padding: 12px 20px; border-radius: 999px; font-weight: 800; z-index: 30; pointer-events: none; box-shadow: 0 10px 30px rgba(0,0,0,.4); max-width: calc(100vw - 32px); text-align: center; }
+</style>
+</head>
+<body>
+<canvas id="sparkles" aria-hidden="true"></canvas>
+
+<div class="corner">
+  <span class="chip" id="driveChip" hidden></span>
+  <button class="icon-btn" id="gearBtn" type="button" aria-label="Settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+  </button>
+</div>
+
+<section class="screen" id="start">
+  <p class="kicker" id="kicker">Countdown to midnight</p>
+  <h1 class="hero-title" id="heroTitle">Happy New Year</h1>
+  <p class="hero-year" id="heroYear">2027</p>
+  <p class="hero-msg" id="heroMsg">Cheers to new beginnings</p>
+  <button class="btn start-cta" id="startBtn" type="button">Start the photo booth</button>
+  <p class="cue"><span class="kbd-only">or press <span class="kbd">Space</span></span><span class="touch-only">Tap anywhere to start</span></p>
+  <span class="swatch"><i></i>Framed in Aqua Splash, Pantone’s Color of the Year 2027</span>
+</section>
+
+<section class="screen" id="booth" hidden>
+  <div class="stage">
+    <div class="viewfinder" id="vf">
+      <video id="video" playsinline muted autoplay></video>
+      <div class="nofeed" id="nofeed" hidden>Tap “Take photo” to use your camera.</div>
+      <div class="count" id="count"></div>
+      <div class="flash" id="flash"></div>
+    </div>
+  </div>
+  <div class="side">
+    <div class="dots" id="dots"><i></i><i></i></div>
+    <p class="pose" id="pose">Get ready!</p>
+    <div class="row">
+      <button class="btn gold" id="snapBtn" type="button">Take photos</button>
+      <button class="btn ghost" id="flipBtn" type="button" hidden>Flip camera</button>
+      <button class="btn ghost" id="cancelBtn" type="button">Cancel</button>
+    </div>
+  </div>
+  <input type="file" id="fileCam" accept="image/*" capture="user" hidden>
+</section>
+
+<section class="screen" id="review" hidden>
+  <img class="result" id="result" alt="Your New Year photo">
+  <div class="side">
+    <div class="row">
+      <button class="btn fb" id="shareBtn" type="button" hidden>Share to Facebook Story</button>
+      <button class="btn" id="saveBtn" type="button">Save photo</button>
+      <button class="btn gold" id="againBtn" type="button">Take it again</button>
+      <button class="btn ghost" id="doneBtn" type="button">Done</button>
+    </div>
+    <p class="hint" id="shareHint" hidden>Tap Share, pick Facebook, then choose “Story”. The photo is already sized for stories.</p>
+  </div>
+</section>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <button class="icon-btn close" id="closeSheet" type="button" aria-label="Close settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2 id="setTitle">Settings</h2>
+    <label for="sTitle">Headline</label>
+    <input type="text" id="sTitle" maxlength="30">
+    <label for="sYear">Year</label>
+    <input type="text" id="sYear" maxlength="6">
+    <label for="sMsg">Message</label>
+    <input type="text" id="sMsg" maxlength="44">
+    <label for="sDate">Date or place</label>
+    <input type="text" id="sDate" maxlength="40">
+    <label for="sCount">Countdown</label>
+    <select id="sCount"><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option></select>
+    <label for="sCam">Camera</label>
+    <select id="sCam"><option value="">Default camera</option></select>
+    <div class="inline" style="margin-top:14px"><input type="checkbox" id="sSound"><label for="sSound" style="margin:0">Countdown beeps</label></div>
+    <label for="sDrive">Google Drive upload link (optional)</label>
+    <input type="url" id="sDrive" placeholder="https://script.google.com/macros/s/…/exec">
+    <p class="small">Paste an Apps Script web app link to copy every photo to Google Drive. Leave it empty to keep photos on this device only.</p>
+    <div class="row" style="margin-top:18px; justify-content:flex-end">
+      <button class="btn" id="saveSettings" type="button">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  // ---------- Settings ----------
+  const DEFAULTS = { title: 'Happy New Year', year: '2027', msg: 'Cheers to new beginnings', date: 'New Year’s Eve 2026', count: 3, sound: true, cam: '', facing: 'user', drive: '' };
+  let S = { ...DEFAULTS };
+  try { S = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('nye-booth') || '{}') }; } catch (e) {}
+  const saveSettings = () => { try { localStorage.setItem('nye-booth', JSON.stringify(S)); } catch (e) {} };
+  function applyText() {
+    $('heroTitle').textContent = S.title || 'Happy New Year';
+    $('heroYear').textContent = S.year;
+    $('heroMsg').textContent = S.msg;
+    $('heroMsg').hidden = !S.msg;
+  }
+  applyText();
+
+  const POSES = ['Raise your glass!', 'Biggest smile!', 'Silly face!', 'Group hug!', 'Blow a kiss!', 'Strike a pose!', 'Point at 2027!'];
+  const SHOTS = 2;
+
+  // ---------- Background sparkles ----------
+  (function sparkles() {
+    const c = $('sparkles'), x = c.getContext('2d');
+    let pts = [];
+    const size = () => {
+      c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio;
+      pts = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 2 + .6, p: Math.random() * 6.28, s: Math.random() * .02 + .008, g: Math.random() < .3 }));
+    };
+    size(); addEventListener('resize', size);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    (function tick() {
+      x.clearRect(0, 0, c.width, c.height);
+      for (const p of pts) {
+        p.p += p.s; const a = (Math.sin(p.p) + 1) / 2;
+        x.globalAlpha = a * .8; x.fillStyle = p.g ? '#e3b453' : '#b5e3e4';
+        x.beginPath(); x.arc(p.x * c.width, p.y * c.height, p.r * devicePixelRatio, 0, 6.28); x.fill();
+      }
+      requestAnimationFrame(tick);
+    })();
+  })();
+
+  // ---------- Screens ----------
+  function show(id) { ['start', 'booth', 'review'].forEach(s => $(s).hidden = s !== id); }
+  let toastT;
+  function toast(msg, ms = 2500) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, ms); }
+
+  // ---------- Sound ----------
+  let ac = null;
+  function beep(freq = 660, dur = .12, vol = .25) {
+    if (!S.sound) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.value = freq; o.type = 'triangle';
+      g.gain.setValueAtTime(vol, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + dur);
+      o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
+    } catch (e) {}
+  }
+  const shutter = () => { beep(1400, .05, .3); setTimeout(() => beep(900, .08, .2), 50); };
+
+  // ---------- Camera ----------
+  let stream = null, camMode = null, mirror = true;
+  async function initCamera() {
+    if (camMode) return camMode;
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error('no camera api');
+      const video = { width: { ideal: 1920 }, height: { ideal: 1440 } };
+      if (S.cam) video.deviceId = { ideal: S.cam }; else video.facingMode = { ideal: S.facing };
+      stream = await navigator.mediaDevices.getUserMedia({ video, audio: false });
+      $('video').srcObject = stream;
+      const fm = stream.getVideoTracks()[0]?.getSettings?.().facingMode;
+      mirror = fm ? fm === 'user' : S.facing === 'user';
+      $('video').classList.toggle('nomirror', !mirror);
+      await $('video').play().catch(() => {});
+      camMode = 'live';
+      listCameras();
+    } catch (e) { camMode = 'file'; }
+    $('nofeed').hidden = camMode === 'live';
+    return camMode;
+  }
+  async function listCameras() {
+    try {
+      const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+      const sel = $('sCam'); sel.innerHTML = '<option value="">Default camera</option>';
+      cams.forEach((d, i) => { const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || `Camera ${i + 1}`; sel.append(o); });
+      sel.value = cams.some(d => d.deviceId === S.cam) ? S.cam : '';
+      $('flipBtn').hidden = cams.length < 2;
+      $('flipBtn').textContent = S.facing === 'user' ? 'Use back camera' : 'Use selfie camera';
+    } catch (e) {}
+  }
+  function stopCamera() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; camMode = null; }
+
+  // Each photo is a 4:3 landscape crop
+  function cropTo(src, sw, sh, flip, W = 1200, H = 900) {
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    const s = Math.max(W / sw, H / sh), dw = sw * s, dh = sh * s;
+    if (flip) { x.translate(W, 0); x.scale(-1, 1); }
+    x.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    return c;
+  }
+  const captureLive = () => { const v = $('video'); return cropTo(v, v.videoWidth || 1280, v.videoHeight || 960, mirror); };
+
+  // ---------- Frame: 1080 x 1920, the Facebook / Instagram story size ----------
+  function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+  function fitText(x, text, maxW, size, weight, family, style = '') {
+    let s = size;
+    do { x.font = `${style} ${weight} ${s}px ${family}`.trim(); s -= 2; } while (x.measureText(text).width > maxW && s > 12);
+    return s + 2;
+  }
+  function star(x, cx, cy, r) {
+    x.beginPath();
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? r * .28 : r; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
+    x.closePath(); x.fill();
+  }
+  function burst(x, cx, cy, r, color, rand) {
+    x.save(); x.strokeStyle = color; x.fillStyle = color; x.lineCap = 'round';
+    const n = 18;
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2 + rand() * .1, r1 = r * (.32 + rand() * .1), r2 = r * (.8 + rand() * .2);
+      x.lineWidth = r * .035;
+      x.beginPath(); x.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); x.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); x.stroke();
+      x.beginPath(); x.arc(cx + Math.cos(a) * (r2 + r * .09), cy + Math.sin(a) * (r2 + r * .09), r * .03, 0, 6.28); x.fill();
+    }
+    x.restore();
+  }
+
+  async function compose(shots) {
+    try { await Promise.all(["900 150px Outfit", "800 40px Outfit", "500 30px Outfit", "italic 700 90px 'Playfair Display'"].map(f => document.fonts.load(f))); } catch (e) {}
+    const W = 1080, H = 1920;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    const INK = '#0b3a40', AQUA = '#85ced1', GOLD = '#d9a441', WHITE = '#ffffff';
+
+    // Aqua Splash background with a gentle glow
+    const g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#a6dcdd'); g.addColorStop(.45, AQUA); g.addColorStop(1, '#6fc1c5');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const glow = x.createRadialGradient(W / 2, 260, 40, W / 2, 260, 700);
+    glow.addColorStop(0, 'rgba(255,255,255,.45)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = glow; x.fillRect(0, 0, W, H);
+
+    // Fireworks and sparkles
+    const rand = rng(2027);
+    x.globalAlpha = .55; burst(x, 120, 120, 150, WHITE, rand);
+    x.globalAlpha = .5; burst(x, 960, 170, 120, GOLD, rand);
+    x.globalAlpha = .35; burst(x, 990, 1780, 170, WHITE, rand);
+    x.globalAlpha = .45; burst(x, 90, 1760, 120, GOLD, rand);
+    x.globalAlpha = .3; burst(x, 40, 930, 90, WHITE, rand);
+    x.globalAlpha = .3; burst(x, 1050, 930, 90, INK, rand);
+    for (let i = 0; i < 60; i++) {
+      x.globalAlpha = .4 + rand() * .5;
+      x.fillStyle = rand() < .45 ? GOLD : WHITE;
+      star(x, rand() * W, rand() * H, 6 + rand() * 14);
+    }
+    x.globalAlpha = 1;
+
+    // Headline
+    const title = S.title || 'Happy New Year';
+    x.fillStyle = INK; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    fitText(x, title, W - 160, 96, 700, "'Playfair Display'", 'italic');
+    x.fillText(title, W / 2, 250);
+
+    // Two landscape photos, stacked
+    const PW = 800, PH = 600, PX = (W - PW) / 2, B = 16;
+    const tops = [300, 300 + PH + 2 * B + 26];
+    tops.forEach((top, i) => {
+      const tilt = i === 0 ? -.012 : .012;
+      x.save();
+      x.translate(W / 2, top + PH / 2); x.rotate(tilt); x.translate(-W / 2, -(top + PH / 2));
+      x.shadowColor = 'rgba(11,58,64,.35)'; x.shadowBlur = 30; x.shadowOffsetY = 12;
+      x.fillStyle = WHITE; x.fillRect(PX - B, top - B, PW + 2 * B, PH + 2 * B);
+      x.shadowColor = 'transparent';
+      if (shots[i]) x.drawImage(shots[i], PX, top, PW, PH);
+      x.restore();
+    });
+    // Gold sparkles tucked on the photo corners
+    x.fillStyle = GOLD;
+    star(x, PX + PW + 4, tops[0] - 6, 30); star(x, PX - 2, tops[1] + PH + 8, 26);
+    x.fillStyle = WHITE; star(x, PX + PW - 30, tops[0] + 18, 12); star(x, PX + 34, tops[1] + PH - 18, 10);
+
+    // Big year
+    const year = S.year || '2027';
+    const yBase = tops[1] + PH + 165;
+    const ys = fitText(x, year, W - 200, 180, 900, 'Outfit');
+    x.font = `900 ${ys}px Outfit`;
+    x.lineJoin = 'round';
+    x.fillStyle = WHITE; x.fillText(year, W / 2 + 7, yBase + 7);
+    x.fillStyle = INK; x.fillText(year, W / 2, yBase);
+
+    // Message and date
+    const line = [S.msg, S.date].filter(Boolean).join('  ·  ');
+    if (line) {
+      fitText(x, line, W - 180, 36, 800, 'Outfit');
+      x.fillStyle = INK; x.globalAlpha = .85;
+      x.fillText(line, W / 2, yBase + 56);
+      x.globalAlpha = 1;
+    }
+    return c;
+  }
+
+  // ---------- Flow ----------
+  let shots = [], running = false, lastBlob = null, idleTimer;
+  const setDots = () => [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i < shots.length));
+
+  async function openBooth() {
+    clearTimeout(idleTimer);
+    shots = []; setDots(); running = false;
+    $('count').textContent = '';
+    $('pose').textContent = 'Get ready!';
+    $('snapBtn').disabled = false;
+    $('snapBtn').textContent = 'Take photos';
+    show('booth');
+    const m = await initCamera();
+    if (m === 'file') { $('snapBtn').textContent = `Take photo 1 of ${SHOTS}`; return; }
+    return m;
+  }
+  async function quickStart() {
+    const m = await openBooth();
+    if (m === 'live') runLive();
+  }
+  async function countdown(secs) {
+    for (let s = secs; s > 0; s--) {
+      if (!running) return false;
+      const el = $('count'); el.textContent = s; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+      beep(s === 1 ? 880 : 660);
+      await sleep(1000);
+    }
+    $('count').textContent = '';
+    return running;
+  }
+  function flash() { const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); shutter(); }
+  async function runLive() {
+    if (running) return;
+    running = true; $('snapBtn').disabled = true; $('flipBtn').disabled = true;
+    const poses = [...POSES].sort(() => Math.random() - .5);
+    for (let i = 0; i < SHOTS; i++) {
+      $('pose').textContent = `${i + 1} of ${SHOTS}: ${poses[i]}`;
+      if (i > 0) await sleep(1200);
+      if (!(await countdown(i === 0 ? S.count : Math.min(S.count, 3)))) { $('flipBtn').disabled = false; return; }
+      flash(); shots.push(captureLive()); setDots();
+    }
+    running = false; $('flipBtn').disabled = false;
+    await finish();
+  }
+  async function finish() {
+    $('pose').textContent = 'Making your photo…';
+    const c = await compose(shots);
+    lastBlob = await new Promise(r => c.toBlob(r, 'image/jpeg', .93));
+    $('result').src = URL.createObjectURL(lastBlob);
+    queueUpload(lastBlob);
+    show('review');
+    idleTimer = setTimeout(goHome, 90000);
+  }
+  function goHome() { clearTimeout(idleTimer); running = false; show('start'); }
+
+  // ---------- Saving and sharing ----------
+  const photoName = () => `new-year-${S.year || '2027'}-${new Date().toTimeString().slice(0, 8).replace(/:/g, '')}-${Math.random().toString(36).slice(2, 5)}.jpg`;
+  const photoFile = () => new File([lastBlob], photoName(), { type: 'image/jpeg' });
+  const touch = matchMedia('(pointer: coarse)').matches;
+  const canShareFiles = (() => { try { return !!navigator.canShare?.({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }); } catch (e) { return false; } })();
+  $('shareBtn').hidden = $('shareHint').hidden = !(touch && canShareFiles);
+
+  async function save() {
+    if (!lastBlob) return;
+    const file = photoFile();
+    if (touch && canShareFiles) {
+      try { await navigator.share({ files: [file] }); toast('Saved!'); return; }
+      catch (e) { if (e?.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(lastBlob); a.download = file.name;
+    document.body.append(a); a.click(); a.remove();
+    toast('Saved to your downloads!');
+  }
+  $('shareBtn').onclick = async () => {
+    try { await navigator.share({ files: [photoFile()] }); }
+    catch (e) { if (e?.name !== 'AbortError') toast('Sharing didn’t work here. Tap Save photo, then post it from your Photos app.', 4000); }
+  };
+
+  // ---------- Optional Google Drive upload (same Apps Script as the birthday booth) ----------
+  const idb = (mode, fn) => new Promise((res, rej) => {
+    const r = indexedDB.open('nye-booth', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onerror = () => rej(r.error);
+    r.onsuccess = () => { const tx = r.result.transaction('kv', mode); const q = fn(tx.objectStore('kv')); tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error); };
+  });
+  const toB64 = blob => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(String(f.result).split(',')[1]); f.onerror = rej; f.readAsDataURL(blob); });
+  let uploading = false;
+  async function queueUpload(blob) {
+    if (!S.drive) return;
+    try { await idb('readwrite', s => s.put({ filename: photoName(), blob }, 'q:' + Date.now() + ':' + Math.random().toString(36).slice(2, 6))); } catch (e) { return; }
+    processQueue();
+  }
+  async function pendingKeys() { try { return ((await idb('readonly', s => s.getAllKeys())) || []).filter(k => String(k).startsWith('q:')).sort(); } catch (e) { return []; } }
+  async function processQueue() {
+    if (uploading || !S.drive) return updateChip();
+    uploading = true;
+    try {
+      for (const key of await pendingKeys()) {
+        if (!navigator.onLine) break;
+        const item = await idb('readonly', s => s.get(key));
+        if (!item) continue;
+        updateChip(true);
+        const r = await fetch(S.drive, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ filename: item.filename, image: await toB64(item.blob) }) });
+        const j = await r.json().catch(() => ({ ok: r.ok }));
+        if (!j.ok) throw new Error('upload failed');
+        await idb('readwrite', s => s.delete(key));
+      }
+    } catch (e) {}
+    uploading = false; updateChip();
+  }
+  async function updateChip(busy) {
+    const chip = $('driveChip');
+    if (!S.drive) { chip.hidden = true; return; }
+    const n = (await pendingKeys()).length;
+    chip.hidden = false;
+    chip.textContent = n === 0 ? 'Drive: all saved' : busy ? `Drive: uploading ${n}` : `Drive: ${n} waiting`;
+    chip.classList.toggle('pending', n > 0);
+  }
+  addEventListener('online', processQueue);
+  setInterval(processQueue, 30000);
+  processQueue();
+
+  // ---------- Settings sheet ----------
+  function openSheet() {
+    $('sTitle').value = S.title; $('sYear').value = S.year; $('sMsg').value = S.msg; $('sDate').value = S.date;
+    $('sCount').value = String(S.count); $('sSound').checked = S.sound; $('sDrive').value = S.drive;
+    $('sheet').hidden = false;
+  }
+  function closeSheet() {
+    const camBefore = S.cam;
+    S.title = $('sTitle').value.trim() || DEFAULTS.title;
+    S.year = $('sYear').value.trim() || DEFAULTS.year;
+    S.msg = $('sMsg').value.trim(); S.date = $('sDate').value.trim();
+    S.count = +$('sCount').value; S.sound = $('sSound').checked;
+    S.cam = $('sCam').value; S.drive = $('sDrive').value.trim();
+    saveSettings(); applyText(); processQueue();
+    if (S.cam !== camBefore) stopCamera();
+    $('sheet').hidden = true;
+  }
+  $('gearBtn').onclick = e => { e.stopPropagation(); openSheet(); };
+  $('closeSheet').onclick = closeSheet;
+  $('saveSettings').onclick = closeSheet;
+  $('sheet').onclick = e => { if (e.target === $('sheet')) closeSheet(); };
+
+  // ---------- Events ----------
+  $('startBtn').onclick = e => { e.stopPropagation(); quickStart(); };
+  $('start').onclick = e => { if (!e.target.closest('button')) quickStart(); };
+  $('snapBtn').onclick = () => {
+    if (camMode === 'live') runLive();
+    else { $('fileCam').setAttribute('capture', S.facing); $('fileCam').value = ''; $('fileCam').click(); }
+  };
+  $('vf').onclick = () => { if (camMode === 'live' && !running && !$('booth').hidden) runLive(); };
+  $('fileCam').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    const img = new Image(); img.src = URL.createObjectURL(f);
+    try { await img.decode(); } catch (err) { toast('That photo couldn’t be opened.'); return; }
+    shots.push(cropTo(img, img.naturalWidth, img.naturalHeight, false)); setDots();
+    if (shots.length < SHOTS) { $('snapBtn').textContent = `Take photo ${shots.length + 1} of ${SHOTS}`; $('pose').textContent = POSES[shots.length]; }
+    else finish();
+  };
+  $('flipBtn').onclick = async () => {
+    if (running) return;
+    S.facing = S.facing === 'user' ? 'environment' : 'user'; S.cam = ''; saveSettings();
+    $('flipBtn').disabled = true; stopCamera(); await initCamera(); $('flipBtn').disabled = false;
+    toast(S.facing === 'environment' ? 'Back camera on' : 'Selfie camera on');
+  };
+  $('cancelBtn').onclick = goHome;
+  $('saveBtn').onclick = save;
+  $('againBtn').onclick = quickStart;
+  $('doneBtn').onclick = goHome;
+  addEventListener('keydown', e => {
+    if (!$('sheet').hidden) { if (e.key === 'Escape') closeSheet(); return; }
+    if (e.code !== 'Space' && e.key !== 'Enter') return;
+    if (e.target.closest?.('input, select, textarea')) return;
+    e.preventDefault();
+    if (!$('start').hidden || !$('review').hidden) quickStart();
+    else if (!$('booth').hidden && camMode === 'live') runLive();
+  });
+
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+})();
+</script>
+</body>
+</html>
