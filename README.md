@@ -26,6 +26,6 @@ A second booth lives in [`newyear/`](newyear/): **https://ginalynnbayani-alt.git
 
 - Framed in Aqua Splash (PANTONE 14-4812), Pantone's Color of the Year 2027.
 - Takes 2 landscape photos and stacks them on a 1080 × 1920 portrait frame, the size of a Facebook or Instagram story.
-- Press Space or tap anywhere to start. On phones, "Share to Facebook Story" opens the share sheet.
+- Press Space or tap anywhere to start. On phones, "Send to Messenger" opens the share sheet with the photo; pick Messenger there.
 - Installs to the home screen and works offline, like the birthday booth.
-- Google Drive upload is off unless you paste an Apps Script link in its settings.
+- Google Drive: uses its own script, [`newyear/google-drive-uploader.gs`](newyear/google-drive-uploader.gs), which saves to a **New Year 2027 Photo Booth** folder. Deploy it the same way as the birthday script (steps above) as a **new** Apps Script project, then paste its link in the New Year booth's settings.

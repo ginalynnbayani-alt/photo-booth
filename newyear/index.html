@@ -52,7 +52,8 @@ button { font: inherit; cursor: pointer; }
 .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--aqua-dk); }
 .btn.ghost { background: transparent; color: var(--aqua-lt); box-shadow: inset 0 0 0 2px rgba(133,206,209,.5); }
 .btn.gold { background: var(--gold); box-shadow: 0 6px 0 #b58a33, 0 10px 24px rgba(0,0,0,.3); }
-.btn.fb { background: #1877f2; color: #fff; box-shadow: 0 6px 0 #0f56b3, 0 10px 24px rgba(0,0,0,.3); }
+.btn.msg { background: linear-gradient(135deg, #0a7cff, #a033ff 60%, #ff5c87); color: #fff; box-shadow: 0 6px 0 #5a2bb5, 0 10px 24px rgba(0,0,0,.3); display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn.msg svg { width: 22px; height: 22px; flex: none; }
 .btn:disabled { opacity: .5; }
 
 /* Start */
@@ -75,7 +76,7 @@ button { font: inherit; cursor: pointer; }
 .corner { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); z-index: 5; display: flex; gap: 8px; align-items: center; }
 .icon-btn { width: 46px; height: 46px; border-radius: 50%; border: 0; background: rgba(255,255,255,.08); color: var(--aqua-lt); display: grid; place-items: center; }
 .icon-btn svg { width: 24px; height: 24px; }
-.chip { font-size: 13px; font-weight: 800; padding: 6px 12px; border-radius: 999px; background: rgba(133,206,209,.18); color: var(--aqua-lt); }
+.chip { font-size: 13px; font-weight: 800; padding: 6px 12px; border-radius: 999px; background: #17505a; color: var(--aqua-lt); }
 .chip.pending { background: rgba(227,180,83,.22); color: var(--gold); }
 
 /* Booth */
@@ -112,7 +113,8 @@ button { font: inherit; cursor: pointer; }
 }
 @media (max-width: 600px) {
   .btn { padding: 13px 20px; font-size: 16px; }
-  .result { max-height: calc(100vh - 260px); }
+  #review { padding-top: 70px; }
+  .result { max-height: calc(100vh - 320px); }
   #review .row .btn { flex: 1 1 40%; }
 }
 
@@ -174,12 +176,12 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
   <img class="result" id="result" alt="Your New Year photo">
   <div class="side">
     <div class="row">
-      <button class="btn fb" id="shareBtn" type="button" hidden>Share to Facebook Story</button>
+      <button class="btn msg" id="shareBtn" type="button" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.3 2 2 6.1 2 11.4c0 2.9 1.3 5.4 3.4 7.1V22l3.2-1.8c1.1.3 2.2.5 3.4.5 5.7 0 10-4.1 10-9.4S17.7 2 12 2zm1 12.4-2.5-2.7-4.9 2.7 5.4-5.7 2.6 2.7 4.8-2.7-5.4 5.7z"/></svg>Send to Messenger</button>
       <button class="btn" id="saveBtn" type="button">Save photo</button>
       <button class="btn gold" id="againBtn" type="button">Take it again</button>
       <button class="btn ghost" id="doneBtn" type="button">Done</button>
     </div>
-    <p class="hint" id="shareHint" hidden>Tap Share, pick Facebook, then choose “Story”. The photo is already sized for stories.</p>
+    <p class="hint" id="shareHint" hidden>Tap Send to Messenger, pick <b>Messenger</b> from the list, then choose who gets it.</p>
   </div>
 </section>
 
@@ -202,7 +204,9 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
     <div class="inline" style="margin-top:14px"><input type="checkbox" id="sSound"><label for="sSound" style="margin:0">Countdown beeps</label></div>
     <label for="sDrive">Google Drive upload link (optional)</label>
     <input type="url" id="sDrive" placeholder="https://script.google.com/macros/s/…/exec">
-    <p class="small">Paste an Apps Script web app link to copy every photo to Google Drive. Leave it empty to keep photos on this device only.</p>
+    <p class="small">Paste the web app link from the New Year Drive script to copy every photo to the “New Year 2027 Photo Booth” folder. Leave it empty to keep photos on this device only.</p>
+    <div class="inline" style="margin-top:10px"><button class="btn ghost" id="testDrive" type="button" style="padding:9px 18px;font-size:15px">Test connection</button></div>
+    <p class="small" id="driveTest" aria-live="polite"></p>
     <div class="row" style="margin-top:18px; justify-content:flex-end">
       <button class="btn" id="saveSettings" type="button">Done</button>
     </div>
@@ -490,7 +494,7 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
   }
   $('shareBtn').onclick = async () => {
     try { await navigator.share({ files: [photoFile()] }); }
-    catch (e) { if (e?.name !== 'AbortError') toast('Sharing didn’t work here. Tap Save photo, then post it from your Photos app.', 4000); }
+    catch (e) { if (e?.name !== 'AbortError') toast('Sending didn’t work here. Tap Save photo, then send it from Messenger.', 4000); }
   };
 
   // ---------- Optional Google Drive upload (same Apps Script as the birthday booth) ----------
@@ -541,6 +545,7 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
   function openSheet() {
     $('sTitle').value = S.title; $('sYear').value = S.year; $('sMsg').value = S.msg; $('sDate').value = S.date;
     $('sCount').value = String(S.count); $('sSound').checked = S.sound; $('sDrive').value = S.drive;
+    $('driveTest').textContent = '';
     $('sheet').hidden = false;
   }
   function closeSheet() {
@@ -554,6 +559,15 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
     if (S.cam !== camBefore) stopCamera();
     $('sheet').hidden = true;
   }
+  $('testDrive').onclick = async () => {
+    const u = $('sDrive').value.trim(), out = $('driveTest');
+    if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)) { out.textContent = 'Paste the web app link from Apps Script. It ends in /exec.'; return; }
+    out.textContent = 'Checking…';
+    try {
+      const j = await (await fetch(u)).json();
+      out.textContent = j.ok ? `Connected. Photos go to “${j.folder}” in Google Drive.` : 'The link answered, but not like the booth script. Check you copied the right one.';
+    } catch (e) { out.textContent = 'Couldn’t reach it. Check the link, and that “Who has access” is set to Anyone.'; }
+  };
   $('gearBtn').onclick = e => { e.stopPropagation(); openSheet(); };
   $('closeSheet').onclick = closeSheet;
   $('saveSettings').onclick = closeSheet;
