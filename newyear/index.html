@@ -73,6 +73,16 @@ button { font: inherit; cursor: pointer; }
 @media (pointer: coarse) { .touch-only { display: inline; } .kbd-only { display: none; } }
 .swatch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--aqua-lt); opacity: .8; margin-top: 6px; }
 .swatch i { width: 14px; height: 14px; border-radius: 4px; background: var(--aqua); display: inline-block; }
+.start-text { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+/* Live camera preview on the start screen, framed like the photos (4:3) */
+.start-preview { position: relative; flex: none; width: min(100%, 560px, calc((100vh - 410px) * 4 / 3)); min-width: min(100%, 240px); aspect-ratio: 4/3; border-radius: 20px; overflow: hidden; background: #000; box-shadow: 0 0 0 5px var(--aqua), 0 20px 50px rgba(0,0,0,.5); }
+.start-preview video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
+.start-preview video.nomirror { transform: none; }
+.live-pill { position: absolute; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px; background: rgba(11,46,51,.75); color: var(--white); font-size: 14px; font-weight: 800; }
+.live-pill i { width: 9px; height: 9px; border-radius: 50%; background: #ff5c6c; animation: pulse 1.4s ease-in-out infinite; }
+#start.has-preview .hero-title { font-size: clamp(34px, 7vw, 72px); }
+#start.has-preview .hero-year { font-size: clamp(72px, 17vw, 170px); }
+#start.has-preview .start-text { gap: 8px; }
 .corner { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); z-index: 5; display: flex; gap: 8px; align-items: center; }
 .icon-btn { width: 46px; height: 46px; border-radius: 50%; border: 0; background: rgba(255,255,255,.08); color: var(--aqua-lt); display: grid; place-items: center; }
 .icon-btn svg { width: 24px; height: 24px; }
@@ -106,6 +116,10 @@ button { font: inherit; cursor: pointer; }
 
 @media (orientation: landscape) and (min-width: 760px) {
   #booth, #review { flex-direction: row; gap: 36px; }
+  #start.has-preview { flex-direction: row; gap: clamp(32px, 4vw, 72px); }
+  #start.has-preview .start-preview { width: min(56vw, calc((100vh - 80px) * 4 / 3)); }
+  #start.has-preview .hero-title { font-size: clamp(40px, 4.6vw, 92px); }
+  #start.has-preview .hero-year { font-size: clamp(90px, 11vw, 230px); }
   .stage { width: min(65vw, calc((100vh - 60px) * 4 / 3)); }
   .result { max-height: calc(100vh - 60px); }
   .stage { width: min(60vw, calc((100vh - 60px) * 4 / 3)); }
@@ -125,6 +139,7 @@ button { font: inherit; cursor: pointer; }
   .side .btn { padding: 18px 16px; font-size: 19px; }
   .start-cta { padding: 20px 36px; font-size: 21px; }
   #review { padding-top: 70px; }
+  #start.has-preview { padding-top: 76px; justify-content: flex-start; }
   .result { max-height: calc(100vh - 360px); }
   #review .row .btn { flex: 1 1 40%; }
 }
@@ -153,6 +168,11 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
 </div>
 
 <section class="screen" id="start">
+  <div class="start-preview" id="startPreview" hidden>
+    <video id="preview" playsinline muted autoplay></video>
+    <span class="live-pill"><i></i>Live preview</span>
+  </div>
+  <div class="start-text">
   <p class="kicker" id="kicker">Countdown to midnight</p>
   <h1 class="hero-title" id="heroTitle">Happy New Year</h1>
   <p class="hero-year" id="heroYear">2027</p>
@@ -160,6 +180,7 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
   <button class="btn start-cta" id="startBtn" type="button">Start the photo booth</button>
   <p class="cue"><span class="kbd-only">or press <span class="kbd">Space</span></span><span class="touch-only">Tap anywhere to start</span></p>
   <span class="swatch"><i></i>Framed in Aqua Splash, Pantone’s Color of the Year 2027</span>
+  </div>
 </section>
 
 <section class="screen" id="booth" hidden>
@@ -227,7 +248,7 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
     <div class="row" style="margin-top:18px; justify-content:flex-end">
       <button class="btn" id="saveSettings" type="button">Done</button>
     </div>
-    <p class="small" style="text-align:right;margin-top:12px">Version: Dec 31 (4), with Messenger + Drive</p>
+    <p class="small" style="text-align:right;margin-top:12px">Version: Dec 31 (5), with Messenger + Drive</p>
   </div>
 </div>
 
@@ -494,7 +515,22 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
     show('review');
     idleTimer = setTimeout(goHome, 90000);
   }
-  function goHome() { clearTimeout(idleTimer); running = false; show('start'); }
+  function goHome() { clearTimeout(idleTimer); running = false; show('start'); startPreview(); }
+
+  // Live preview on the start screen, so guests can frame themselves before pressing Start
+  async function startPreview() {
+    const m = await initCamera();
+    const live = m === 'live' && !!stream;
+    if (live) {
+      const v = $('preview');
+      if (v.srcObject !== stream) v.srcObject = stream;
+      v.classList.toggle('nomirror', !mirror);
+      v.play().catch(() => {});
+    }
+    $('startPreview').hidden = !live;
+    $('start').classList.toggle('has-preview', live);
+  }
+  startPreview();
 
   // ---------- Saving and sharing ----------
   const photoName = () => `new-year-${S.year || '2027'}-${new Date().toTimeString().slice(0, 8).replace(/:/g, '')}-${Math.random().toString(36).slice(2, 5)}.jpg`;
@@ -650,7 +686,7 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
     S.count = +$('sCount').value; S.sound = $('sSound').checked;
     S.cam = $('sCam').value; S.drive = $('sDrive').value.trim();
     saveSettings(); applyText(); processQueue();
-    if (S.cam !== camBefore) stopCamera();
+    if (S.cam !== camBefore) { stopCamera(); if (!$('start').hidden) startPreview(); }
     $('sheet').hidden = true;
   }
   $('testDrive').onclick = async () => {
