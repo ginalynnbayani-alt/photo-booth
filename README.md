@@ -28,4 +28,4 @@ A second booth lives in [`newyear/`](newyear/): **https://ginalynnbayani-alt.git
 - Takes 2 landscape photos and stacks them on a 1080 × 1920 portrait frame, the size of a Facebook or Instagram story.
 - Press Space or tap anywhere to start. On phones, "Send to Messenger" opens the share sheet with the photo; pick Messenger there.
 - Installs to the home screen and works offline, like the birthday booth.
-- Google Drive: uses its own script, [`newyear/google-drive-uploader.gs`](newyear/google-drive-uploader.gs), which saves to a **New Year 2027 Photo Booth** folder. Deploy it the same way as the birthday script (steps above) as a **new** Apps Script project, then paste its link in the New Year booth's settings.
+- Google Drive: every photo uploads automatically through the same script as the birthday booth, into a **New Year 2027 Photo Booth** folder. Update the existing Apps Script project with the latest [`google-drive-uploader.gs`](google-drive-uploader.gs), then Deploy → Manage deployments → pencil → Version: New version → Deploy. The link stays the same. Until it's updated, New Year photos land in the birthday folder.

@@ -204,7 +204,7 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
     <div class="inline" style="margin-top:14px"><input type="checkbox" id="sSound"><label for="sSound" style="margin:0">Countdown beeps</label></div>
     <label for="sDrive">Google Drive upload link (optional)</label>
     <input type="url" id="sDrive" placeholder="https://script.google.com/macros/s/…/exec">
-    <p class="small">Paste the web app link from the New Year Drive script to copy every photo to the “New Year 2027 Photo Booth” folder. Leave it empty to keep photos on this device only.</p>
+    <p class="small">Every photo is copied to the “New Year 2027 Photo Booth” folder in Google Drive through this link. It’s already filled in.</p>
     <div class="inline" style="margin-top:10px"><button class="btn ghost" id="testDrive" type="button" style="padding:9px 18px;font-size:15px">Test connection</button></div>
     <p class="small" id="driveTest" aria-live="polite"></p>
     <div class="row" style="margin-top:18px; justify-content:flex-end">
@@ -224,6 +224,10 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
   const DEFAULTS = { title: 'Happy New Year', year: '2027', msg: 'Cheers to new beginnings', date: 'New Year’s Eve 2026', count: 3, sound: true, cam: '', facing: 'user', drive: '' };
   let S = { ...DEFAULTS };
   try { S = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('nye-booth') || '{}') }; } catch (e) {}
+  // Same Apps Script as the birthday booth; it saves these photos in their own folder
+  const DEFAULT_DRIVE = 'https://script.google.com/macros/s/AKfycbxsjd75hqn4SPP0HXe3KOu-33OdCjpD_khYq68gDhE5XF94991E-CK3dMCvARvv7H20/exec';
+  const DRIVE_FOLDER = 'New Year 2027 Photo Booth';
+  if (!S.drive) S.drive = DEFAULT_DRIVE;
   const saveSettings = () => { try { localStorage.setItem('nye-booth', JSON.stringify(S)); } catch (e) {} };
   function applyText() {
     $('heroTitle').textContent = S.title || 'Happy New Year';
@@ -521,7 +525,7 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
         const item = await idb('readonly', s => s.get(key));
         if (!item) continue;
         updateChip(true);
-        const r = await fetch(S.drive, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ filename: item.filename, image: await toB64(item.blob) }) });
+        const r = await fetch(S.drive, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ filename: item.filename, folder: DRIVE_FOLDER, image: await toB64(item.blob) }) });
         const j = await r.json().catch(() => ({ ok: r.ok }));
         if (!j.ok) throw new Error('upload failed');
         await idb('readwrite', s => s.delete(key));
@@ -565,7 +569,9 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
     out.textContent = 'Checking…';
     try {
       const j = await (await fetch(u)).json();
-      out.textContent = j.ok ? `Connected. Photos go to “${j.folder}” in Google Drive.` : 'The link answered, but not like the booth script. Check you copied the right one.';
+      out.textContent = !j.ok ? 'The link answered, but not like the booth script. Check you copied the right one.'
+        : (j.folders || []).includes(DRIVE_FOLDER) ? `Connected. Photos go to “${DRIVE_FOLDER}” in Google Drive.`
+        : `Connected, but the script hasn’t been updated yet, so photos go to “${j.folder}”.`;
     } catch (e) { out.textContent = 'Couldn’t reach it. Check the link, and that “Who has access” is set to Anyone.'; }
   };
   $('gearBtn').onclick = e => { e.stopPropagation(); openSheet(); };
