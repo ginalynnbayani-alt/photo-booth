@@ -482,7 +482,10 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
   const photoFile = () => new File([lastBlob], photoName(), { type: 'image/jpeg' });
   const touch = matchMedia('(pointer: coarse)').matches;
   const canShareFiles = (() => { try { return !!navigator.canShare?.({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }); } catch (e) { return false; } })();
-  $('shareBtn').hidden = $('shareHint').hidden = !(touch && canShareFiles);
+  // Messenger: phones use the share sheet; laptops and other browsers save the photo and open Messenger
+  const shareSheet = touch && canShareFiles;
+  $('shareBtn').hidden = $('shareHint').hidden = false;
+  if (!shareSheet) $('shareHint').innerHTML = 'Saves the photo, then opens <b>Messenger</b>. Pick a chat and attach the photo from your Downloads.';
 
   async function save() {
     if (!lastBlob) return;
@@ -496,9 +499,21 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
     document.body.append(a); a.click(); a.remove();
     toast('Saved to your downloads!');
   }
+  function downloadPhoto(file) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(lastBlob); a.download = file.name;
+    document.body.append(a); a.click(); a.remove();
+  }
   $('shareBtn').onclick = async () => {
-    try { await navigator.share({ files: [photoFile()] }); }
-    catch (e) { if (e?.name !== 'AbortError') toast('Sending didn’t work here. Tap Save photo, then send it from Messenger.', 4000); }
+    if (!lastBlob) return;
+    const file = photoFile();
+    if (shareSheet) {
+      try { await navigator.share({ files: [file] }); return; }
+      catch (e) { if (e?.name === 'AbortError') return; }
+    }
+    downloadPhoto(file);
+    window.open('https://www.messenger.com/', '_blank', 'noopener');
+    toast('Photo saved. In Messenger, pick a chat and attach it.', 4500);
   };
 
   // ---------- Optional Google Drive upload (same Apps Script as the birthday booth) ----------
