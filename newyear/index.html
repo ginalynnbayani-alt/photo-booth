@@ -202,6 +202,12 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
     <label for="sCam">Camera</label>
     <select id="sCam"><option value="">Default camera</option></select>
     <div class="inline" style="margin-top:14px"><input type="checkbox" id="sSound"><label for="sSound" style="margin:0">Countdown beeps</label></div>
+    <div id="screensField" hidden>
+      <label>Two screens</label>
+      <p class="small" style="margin-top:0">Open Messenger on your main screen while the booth stays on the extended screen.</p>
+      <div class="inline" style="margin-top:8px"><button class="btn ghost" id="screensBtn" type="button" style="padding:9px 18px;font-size:15px">Allow</button></div>
+      <p class="small" id="screensStatus" aria-live="polite"></p>
+    </div>
     <label for="sDrive">Google Drive upload link (optional)</label>
     <input type="url" id="sDrive" placeholder="https://script.google.com/macros/s/…/exec">
     <p class="small">Every photo is copied to the “New Year 2027 Photo Booth” folder in Google Drive through this link. It’s already filled in.</p>
@@ -210,7 +216,7 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
     <div class="row" style="margin-top:18px; justify-content:flex-end">
       <button class="btn" id="saveSettings" type="button">Done</button>
     </div>
-    <p class="small" style="text-align:right;margin-top:12px">Version: Dec 31 (2), with Messenger + Drive</p>
+    <p class="small" style="text-align:right;margin-top:12px">Version: Dec 31 (3), with Messenger + Drive</p>
   </div>
 </div>
 
@@ -522,15 +528,56 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
       try {
         const png = lastPng || await new Promise(r => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); c.toBlob(r, 'image/png'); }; i.src = $('result').src; });
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
-        window.open('https://www.messenger.com/', '_blank', 'noopener');
-        toast(`Photo copied! In Messenger, open a chat and press ${pasteKey} to paste it.`, 6000);
+        if (await openMessenger()) toast(`Photo copied! In Messenger, open a chat and press ${pasteKey} to paste it.`, 6000);
         return;
       } catch (e) { /* fall back to saving the file */ }
     }
     downloadPhoto(file);
-    window.open('https://www.messenger.com/', '_blank', 'noopener');
-    toast('Photo saved. In Messenger, pick a chat and attach it.', 4500);
+    if (await openMessenger()) toast('Photo saved. In Messenger, pick a chat and attach it.', 4500);
   };
+
+  // ---------- Messenger window on the main screen ----------
+  // With an extended display, the booth runs on one screen and Messenger opens on the other (the main screen).
+  // Chrome and Edge need a one-time "manage windows on all your displays" permission for that.
+  const MESSENGER = 'https://www.messenger.com/';
+  const hasScreens = 'getScreenDetails' in window;
+  let msgWin = null;
+  async function screensPermission() {
+    try { return (await navigator.permissions.query({ name: 'window-management' })).state; } catch (e) { return 'prompt'; }
+  }
+  async function targetScreen() {
+    if (!hasScreens || await screensPermission() === 'denied') return null;
+    try {
+      const d = await window.getScreenDetails();
+      if (d.screens.length < 2) return null;
+      const primary = d.screens.find(sc => sc.isPrimary) || d.screens[0];
+      // If the booth itself is on the main screen, use the other one instead
+      return primary === d.currentScreen ? d.screens.find(sc => sc !== d.currentScreen) : primary;
+    } catch (e) { return null; }
+  }
+  async function openMessenger() {
+    if (msgWin && !msgWin.closed) { msgWin.focus(); return true; }   // keep the open chat, don't reload it
+    const scr = await targetScreen();
+    let features = 'popup';
+    if (scr) {
+      const w = Math.round(scr.availWidth * .85), h = Math.round(scr.availHeight * .9);
+      features += `,left=${Math.round(scr.availLeft + (scr.availWidth - w) / 2)},top=${Math.round(scr.availTop + (scr.availHeight - h) / 2)},width=${w},height=${h}`;
+    } else {
+      features += `,width=${Math.min(1100, screen.availWidth)},height=${Math.min(850, screen.availHeight)}`;
+    }
+    msgWin = window.open(MESSENGER, 'boothMessenger', features);
+    if (!msgWin) { toast('Messenger didn’t open. Click Send to Messenger again, or allow pop-ups for this site.', 5000); return false; }
+    return true;
+  }
+  async function refreshScreensUI() {
+    $('screensField').hidden = !hasScreens;
+    if (!hasScreens) return;
+    const st = await screensPermission();
+    $('screensStatus').textContent = st === 'granted' ? 'On. Messenger opens on your main screen.' : st === 'denied' ? 'Blocked. Click the icon at the right of the address bar to allow window management.' : 'Not set up yet.';
+    $('screensBtn').hidden = st === 'granted';
+  }
+  $('screensBtn').onclick = async () => { try { await window.getScreenDetails(); } catch (e) {} refreshScreensUI(); };
+  refreshScreensUI();
 
   // ---------- Optional Google Drive upload (same Apps Script as the birthday booth) ----------
   const idb = (mode, fn) => new Promise((res, rej) => {
@@ -581,6 +628,7 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
     $('sTitle').value = S.title; $('sYear').value = S.year; $('sMsg').value = S.msg; $('sDate').value = S.date;
     $('sCount').value = String(S.count); $('sSound').checked = S.sound; $('sDrive').value = S.drive;
     $('driveTest').textContent = '';
+    refreshScreensUI();
     $('sheet').hidden = false;
   }
   function closeSheet() {
