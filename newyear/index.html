@@ -210,7 +210,7 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
     <div class="row" style="margin-top:18px; justify-content:flex-end">
       <button class="btn" id="saveSettings" type="button">Done</button>
     </div>
-    <p class="small" style="text-align:right;margin-top:12px">Version: Dec 31, with Messenger + Drive</p>
+    <p class="small" style="text-align:right;margin-top:12px">Version: Dec 31 (2), with Messenger + Drive</p>
   </div>
 </div>
 
@@ -424,7 +424,7 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
   }
 
   // ---------- Flow ----------
-  let shots = [], running = false, lastBlob = null, idleTimer;
+  let shots = [], running = false, lastBlob = null, lastPng = null, idleTimer;
   const setDots = () => [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i < shots.length));
 
   async function openBooth() {
@@ -471,6 +471,7 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
     $('pose').textContent = 'Making your photo…';
     const c = await compose(shots);
     lastBlob = await new Promise(r => c.toBlob(r, 'image/jpeg', .93));
+    lastPng = null; if (!shareSheet && window.ClipboardItem) c.toBlob(b => { lastPng = b; }, 'image/png'); // ready for copy-to-Messenger
     $('result').src = URL.createObjectURL(lastBlob);
     queueUpload(lastBlob);
     show('review');
@@ -486,7 +487,11 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
   // Messenger: phones use the share sheet; laptops and other browsers save the photo and open Messenger
   const shareSheet = touch && canShareFiles;
   $('shareBtn').hidden = $('shareHint').hidden = false;
-  if (!shareSheet) $('shareHint').innerHTML = 'Saves the photo, then opens <b>Messenger</b>. Pick a chat and attach the photo from your Downloads.';
+  const pasteKey = /Mac|iPhone|iPad/.test(navigator.platform) ? 'Cmd+V' : 'Ctrl+V';
+  const canCopyImage = !!(window.ClipboardItem && navigator.clipboard?.write);
+  if (!shareSheet) $('shareHint').innerHTML = canCopyImage
+    ? `Copies the photo and opens <b>Messenger</b>. Open a chat and press <b>${pasteKey}</b> to paste it.`
+    : 'Saves the photo, then opens <b>Messenger</b>. Pick a chat and attach the photo from your Downloads.';
 
   async function save() {
     if (!lastBlob) return;
@@ -511,6 +516,16 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
     if (shareSheet) {
       try { await navigator.share({ files: [file] }); return; }
       catch (e) { if (e?.name === 'AbortError') return; }
+    }
+    // Computers: copy the photo (no Save As window), then open Messenger to paste it into a chat
+    if (canCopyImage) {
+      try {
+        const png = lastPng || await new Promise(r => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); c.toBlob(r, 'image/png'); }; i.src = $('result').src; });
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+        window.open('https://www.messenger.com/', '_blank', 'noopener');
+        toast(`Photo copied! In Messenger, open a chat and press ${pasteKey} to paste it.`, 6000);
+        return;
+      } catch (e) { /* fall back to saving the file */ }
     }
     downloadPhoto(file);
     window.open('https://www.messenger.com/', '_blank', 'noopener');
