@@ -210,6 +210,7 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
     <div class="row" style="margin-top:18px; justify-content:flex-end">
       <button class="btn" id="saveSettings" type="button">Done</button>
     </div>
+    <p class="small" style="text-align:right;margin-top:12px">Version: Dec 31, with Messenger + Drive</p>
   </div>
 </div>
 
@@ -629,7 +630,17 @@ input[type=text], input[type=url], select { width: 100%; padding: 11px 13px; bor
     else if (!$('booth').hidden && camMode === 'live') runLive();
   });
 
-  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  if ('serviceWorker' in navigator) {
+    // When an update arrives, reload once (only between photos) so nobody is stuck on an old copy
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloaded) return;
+      reloaded = true;
+      if (!$('start').hidden && $('sheet').hidden) location.reload();
+    });
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {}));
+  }
 })();
 </script>
 </body>
